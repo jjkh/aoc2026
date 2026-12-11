@@ -23,12 +23,14 @@ const sample_input =
     \\3
 ;
 pub fn part1(gpa: std.mem.Allocator, input: []const u8) u128 {
+    _ = gpa; // autofix
     _ = input; // autofix
     return 0;
 }
 
 test part1 {
-    std.testing.expectEqual(0, part1(std.testing.allocator, sample_input));
+    const gpa = std.testing.allocator;
+    try expectEqual(0, part1(gpa, sample_input));
 }
 
 // pub fn part2(gpa: std.mem.Allocator, input: []const u8) u128 {
@@ -37,11 +39,14 @@ test part1 {
 // }
 
 // test part2 {
-//     std.testing.expectEqual(0, part2(std.testing.allocator, sample_input));
+//    const gpa = std.testing.allocator;
+//    try expectEqual(0, part2(gpa, sample_input));
 // }
 
 const std = @import("std");
 const util = @import("util.zig");
+
+const expectEqual = std.testing.expectEqual;
 ```
 
 2. Once the samples inputs are passing `zig test dayX.zig`, add an input file to `inputs/dayX.inp`
