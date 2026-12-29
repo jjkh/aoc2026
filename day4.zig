@@ -1,4 +1,4 @@
-pub const main = util.day_main;
+pub const main = util.dayMain;
 pub const name = "day4";
 
 pub fn barcodeInstrCount(barcode: []const u8) usize {
@@ -35,8 +35,9 @@ test barcodeInstrCount {
     try expectEqual(1, barcodeInstrCount("???"));
 }
 
-pub fn part1(gpa: std.mem.Allocator, input: []const u8) u128 {
-    _ = gpa;
+pub fn part1(input: []const u8, ctx: PuzzleContext) u128 {
+    _ = ctx;
+
     var it = std.mem.tokenizeAny(u8, input, "\r\n");
     var total: u128 = 0;
     while (it.next()) |corrupted_barcode| {
@@ -46,20 +47,19 @@ pub fn part1(gpa: std.mem.Allocator, input: []const u8) u128 {
 }
 
 test part1 {
-    const gpa = std.testing.allocator;
-    try expectEqual(16, part1(gpa,
+    try expectEqual(16, part1(
         \\rgbrgbrgbr
         \\?rv
         \\o??v???y
         \\??bg?v??
         \\??b?????
         \\???
-    ));
+    , .{}));
 }
 
-pub fn part2(gpa: std.mem.Allocator, input: []const u8) u128 {
-    var collapsed_input = std.ArrayList(u8).initCapacity(gpa, input.len) catch @panic("OOM");
-    defer collapsed_input.deinit(gpa);
+pub fn part2(input: []const u8, ctx: PuzzleContext) u128 {
+    var collapsed_input = std.ArrayList(u8).initCapacity(ctx.gpa, input.len) catch @panic("OOM");
+    defer collapsed_input.deinit(ctx.gpa);
 
     var it = std.mem.tokenizeAny(u8, input, "\r\n");
     while (it.next()) |line| {
@@ -70,8 +70,7 @@ pub fn part2(gpa: std.mem.Allocator, input: []const u8) u128 {
 }
 
 test part2 {
-    const gpa = std.testing.allocator;
-    try expectEqual(16, part2(gpa,
+    try expectEqual(16, part2(
         \\rro??
         \\?g
         \\?g???
@@ -86,10 +85,11 @@ test part2 {
         \\??
         \\?????
         \\?r??v?r
-    ));
+    , .{ .gpa = std.testing.allocator }));
 }
 
 const std = @import("std");
 const util = @import("util.zig");
 
+const PuzzleContext = util.PuzzleContext;
 const expectEqual = std.testing.expectEqual;

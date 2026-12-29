@@ -1,4 +1,4 @@
-pub const main = util.day_main;
+pub const main = util.dayMain;
 pub const name = "day5";
 
 const sample_input = "[9] [*9] [/2] [1->9] [oct] [bksp]";
@@ -100,7 +100,9 @@ test parseButtons {
     }, buttons);
 }
 
-pub fn part1(gpa: std.mem.Allocator, input: []const u8) u128 {
+pub fn part1(input: []const u8, ctx: PuzzleContext) u128 {
+    const gpa = ctx.gpa;
+
     const buttons = parseButtons(gpa, input) catch @panic("OOM");
     defer gpa.free(buttons);
 
@@ -124,11 +126,12 @@ pub fn part1(gpa: std.mem.Allocator, input: []const u8) u128 {
 }
 
 test part1 {
-    const gpa = std.testing.allocator;
-    try expectEqual(4268, part1(gpa, sample_input));
+    try expectEqual(4268, part1(sample_input, .{ .gpa = std.testing.allocator }));
 }
 
-pub fn part2(gpa: std.mem.Allocator, input: []const u8) u128 {
+pub fn part2(input: []const u8, ctx: PuzzleContext) u128 {
+    const gpa = ctx.gpa;
+
     const buttons = parseButtons(gpa, input) catch @panic("OOM");
     defer gpa.free(buttons);
 
@@ -153,11 +156,11 @@ pub fn part2(gpa: std.mem.Allocator, input: []const u8) u128 {
 }
 
 test part2 {
-    const gpa = std.testing.allocator;
-    try expectEqual(35332647, part2(gpa, sample_input));
+    try expectEqual(35332647, part2(sample_input, .{ .gpa = std.testing.allocator }));
 }
 
 const std = @import("std");
 const util = @import("util.zig");
 
+const PuzzleContext = util.PuzzleContext;
 const expectEqual = std.testing.expectEqual;

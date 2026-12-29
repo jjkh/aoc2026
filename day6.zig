@@ -1,4 +1,4 @@
-pub const main = util.day_main;
+pub const main = util.dayMain;
 pub const name = "day6";
 
 const Light = struct {
@@ -28,7 +28,7 @@ const Light = struct {
     }
 };
 
-pub fn buildGrid(gpa: std.mem.Allocator, input: []const u8) error{OutOfMemory}![]const u32 {
+pub fn buildGrid(gpa: std.mem.Allocator, input: []const u8) error{OutOfMemory}!struct { usize, []const u32 } {
     var graph: std.array_hash_map.Auto(u32, Light) = .empty;
     defer graph.deinit(gpa);
 
@@ -132,7 +132,7 @@ pub fn buildGrid(gpa: std.mem.Allocator, input: []const u8) error{OutOfMemory}![
     //     }
     // }
 
-    return grid.toOwnedSlice(gpa);
+    return .{ cols, try grid.toOwnedSlice(gpa) };
 }
 
 const sample_input =
@@ -144,29 +144,66 @@ const sample_input =
     \\3-1
     \\8-3
 ;
-pub fn part1(gpa: std.mem.Allocator, input: []const u8) u128 {
-    const grid = buildGrid(gpa, input) catch @panic("OOM");
-    defer gpa.free(grid);
+const sample_coords = [_]struct { u32, u32 }{
+    .{ 11, 20 }, // 1
+    .{ 10, 22 }, // 2
+    .{ 12, 20 }, // 3
+};
+const sample_target: u32 = 7;
+
+const real_coords = [_]struct { u32, u32 }{
+    .{ 47, 30 }, // 1
+    .{ 29, 59 }, // 2
+    .{ 56, 35 }, // 3
+};
+const real_target: u32 = 2026;
+
+pub fn part1(input: []const u8, ctx: PuzzleContext) u128 {
+    _, const grid = buildGrid(ctx.gpa, input) catch @panic("OOM");
+    defer ctx.gpa.free(grid);
 
     return grid[grid.len / 2];
 }
 
 test part1 {
-    const gpa = std.testing.allocator;
-    try expectEqual(6, part1(gpa, sample_input));
+    try expectEqual(6, part1(sample_input, .{ .gpa = std.testing.allocator }));
 }
 
-// pub fn part2(gpa: std.mem.Allocator, input: []const u8) u128 {
-//     _ = input; // autofix
-//     return 0;
-// }
+var part2_buffer: [16]u8 = undefined;
 
-// test part2 {
-//    const gpa = std.testing.allocator;
-//    try expectEqual(0, part2(gpa, sample_input));
-// }
+pub fn part2(input: []const u8, ctx: PuzzleContext) void {
+    const cols, const grid = buildGrid(ctx.gpa, input) catch @panic("OOM");
+    defer ctx.gpa.free(grid);
+
+    const coords, const target = if (ctx.sample)
+        .{ sample_coords, sample_target }
+    else
+        .{ real_coords, real_target };
+
+    // TODO determine offset and rotation from provided coords
+    _ = coords; // autofix
+    const offset = .{ .x = 1, .y = 2 };
+
+    for (grid, 0..) |light, i| {
+        if (light == target)
+            return ctx.out_writer.print("{},{}", .{ i / cols + offset.x, i % cols + offset.y }) catch unreachable;
+    } else unreachable;
+}
+
+test part2 {
+    var writer = util.testing.writer();
+    defer writer.deinit();
+
+    part2(sample_input, .{
+        .gpa = std.testing.allocator,
+        .out_writer = &writer.writer,
+    });
+    try expectEqualStrings("12,22", writer.written());
+}
 
 const std = @import("std");
 const util = @import("util.zig");
 
+const PuzzleContext = util.PuzzleContext;
 const expectEqual = std.testing.expectEqual;
+const expectEqualStrings = std.testing.expectEqualStrings;

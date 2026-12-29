@@ -1,4 +1,4 @@
-pub const main = util.day_main;
+pub const main = util.dayMain;
 pub const name = "day3";
 
 fn parseInput(gpa: std.mem.Allocator, input: []const u8) ![]const []const u8 {
@@ -38,74 +38,74 @@ fn countSquares(map: []const []const u8, allow_rotation: enum { no_rotate, rotat
     return squares;
 }
 
-pub fn part1(gpa: std.mem.Allocator, input: []const u8) u128 {
-    const map = parseInput(gpa, input) catch @panic("OOM");
-    defer gpa.free(map);
+pub fn part1(input: []const u8, ctx: PuzzleContext) u128 {
+    const map = parseInput(ctx.gpa, input) catch @panic("OOM");
+    defer ctx.gpa.free(map);
 
     return countSquares(map, .no_rotate);
 }
 
-pub fn part2(gpa: std.mem.Allocator, input: []const u8) u128 {
-    const map = parseInput(gpa, input) catch @panic("OOM");
-    defer gpa.free(map);
+pub fn part2(input: []const u8, ctx: PuzzleContext) u128 {
+    const map = parseInput(ctx.gpa, input) catch @panic("OOM");
+    defer ctx.gpa.free(map);
 
     return countSquares(map, .rotate);
 }
 
 test part1 {
-    const gpa = std.testing.allocator;
+    const ctx: PuzzleContext = .{ .gpa = std.testing.allocator };
 
     // one square
-    try expectEqual(1, part1(gpa,
+    try expectEqual(1, part1(
         \\#...#
         \\.....
         \\.....
         \\.....
         \\#...#
-    ));
-    try expectEqual(1, part1(gpa,
+    , ctx));
+    try expectEqual(1, part1(
         \\.#..#
         \\.....
         \\.....
         \\.#..#
         \\.....
-    ));
-    try expectEqual(1, part1(gpa,
+    , ctx));
+    try expectEqual(1, part1(
         \\.....
         \\.....
         \\.##..
         \\.##..
         \\.....
-    ));
-    try expectEqual(1, part1(gpa,
+    , ctx));
+    try expectEqual(1, part1(
         \\#.###
         \\.##.#
         \\##.##
         \\.#.#.
         \\.##.#
-    ));
+    , ctx));
 
     // two squares
-    try expectEqual(2, part1(gpa,
+    try expectEqual(2, part1(
         \\#..#
         \\.##.
         \\.##.
         \\#..#
-    ));
-    try expectEqual(2, part1(gpa,
+    , ctx));
+    try expectEqual(2, part1(
         \\#..#
         \\.##.
         \\.##.
         \\#..#
-    ));
-    try expectEqual(2, part1(gpa,
+    , ctx));
+    try expectEqual(2, part1(
         \\#...#
         \\.....
         \\..#.#
         \\.....
         \\#.#.#
-    ));
-    try expectEqual(2, part1(gpa,
+    , ctx));
+    try expectEqual(2, part1(
         \\#...#..
         \\.......
         \\..#...#
@@ -113,58 +113,58 @@ test part1 {
         \\#...#..
         \\.......
         \\..#...#
-    ));
-    try expectEqual(2, part1(gpa,
+    , ctx));
+    try expectEqual(2, part1(
         \\.##..
         \\.##.#
         \\.....
         \\#.##.
         \\..##.
-    ));
+    , ctx));
 
     // others
-    try expectEqual(5, part1(gpa,
+    try expectEqual(5, part1(
         \\#.#.#
         \\.....
         \\#.#.#
         \\.....
         \\#.#.#
-    ));
+    , ctx));
 
-    try expectEqual(30, part1(gpa,
+    try expectEqual(30, part1(
         \\#####
         \\#####
         \\#####
         \\#####
         \\#####
-    ));
+    , ctx));
 }
 
 test part2 {
-    const gpa = std.testing.allocator;
+    const ctx: PuzzleContext = .{ .gpa = std.testing.allocator };
 
-    try expectEqual(1, part2(gpa,
+    try expectEqual(1, part2(
         \\#...#
         \\.....
         \\.....
         \\.....
         \\#...#
-    ));
-    try expectEqual(1, part2(gpa,
+    , ctx));
+    try expectEqual(1, part2(
         \\.#...
         \\....#
         \\.....
         \\#....
         \\...#.
-    ));
-    try expectEqual(1, part2(gpa,
+    , ctx));
+    try expectEqual(1, part2(
         \\..#..
         \\.....
         \\#...#
         \\.....
         \\..#..
-    ));
-    try expectEqual(1, part2(gpa,
+    , ctx));
+    try expectEqual(1, part2(
         \\....#..
         \\.......
         \\#......
@@ -172,8 +172,8 @@ test part2 {
         \\......#
         \\.......
         \\..#....
-    ));
-    try expectEqual(6, part2(gpa,
+    , ctx));
+    try expectEqual(6, part2(
         \\#..#..#
         \\.......
         \\.......
@@ -181,8 +181,8 @@ test part2 {
         \\.......
         \\.......
         \\#..#..#
-    ));
-    try expectEqual(6, part2(gpa,
+    , ctx));
+    try expectEqual(6, part2(
         \\..#....
         \\....#..
         \\.#....#
@@ -190,15 +190,15 @@ test part2 {
         \\#....#.
         \\..#....
         \\....#..
-    ));
-    try expectEqual(5, part2(gpa,
+    , ctx));
+    try expectEqual(5, part2(
         \\#.###
         \\.##.#
         \\##.##
         \\.#.#.
         \\.##.#
-    ));
-    try expectEqual(196, part2(gpa,
+    , ctx));
+    try expectEqual(196, part2(
         \\#######
         \\#######
         \\#######
@@ -206,10 +206,11 @@ test part2 {
         \\#######
         \\#######
         \\#######
-    ));
+    , ctx));
 }
 
 const std = @import("std");
 const util = @import("util.zig");
 
+const PuzzleContext = util.PuzzleContext;
 const expectEqual = std.testing.expectEqual;
