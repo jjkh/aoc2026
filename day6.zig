@@ -31,16 +31,16 @@ const Light = struct {
 const Grid = struct {
     data: []const u32,
     inital_cols: u32,
-    transform: packed struct(u4) {
+    transform: packed struct(u3) {
         flip_x: bool = false,
         flip_y: bool = false,
-        rotation: enum(u2) { @"0", @"90", @"180", @"270" } = .@"0",
+        rotation: enum(u1) { @"0", @"90" } = .@"0",
     } = .{},
 
     pub fn cols(self: Grid) u32 {
         return switch (self.transform.rotation) {
-            .@"0", .@"180" => self.inital_cols,
-            .@"90", .@"270" => @intCast(@divExact(self.data.len, self.inital_cols)),
+            .@"0" => self.inital_cols,
+            .@"90" => @intCast(@divExact(self.data.len, self.inital_cols)),
         };
     }
 
@@ -54,8 +54,6 @@ const Grid = struct {
         return switch (self.transform.rotation) {
             .@"0" => self.data[self.inital_cols * new_y + new_x],
             .@"90" => self.data[self.data.len - (new_x + 1) * self.inital_cols + new_y],
-            .@"180" => self.data[self.data.len - (self.inital_cols * new_y + new_x) - 1],
-            .@"270" => self.data[self.data.len - (self.data.len - (new_x + 1) * self.inital_cols + new_y) - 1],
         };
     }
 
@@ -100,26 +98,6 @@ test Grid {
     try expectEqual(1, grid.at(1, 1));
     try expectEqual(5, grid.at(0, 2));
     try expectEqual(2, grid.at(1, 2));
-
-    grid.transform.rotation = .@"180";
-    try expectEqual(3, grid.cols());
-    try expectEqual(2, grid.rows());
-    try expectEqual(5, grid.at(0, 0));
-    try expectEqual(4, grid.at(1, 0));
-    try expectEqual(3, grid.at(2, 0));
-    try expectEqual(2, grid.at(0, 1));
-    try expectEqual(1, grid.at(1, 1));
-    try expectEqual(0, grid.at(2, 1));
-
-    grid.transform.rotation = .@"270";
-    try expectEqual(2, grid.cols());
-    try expectEqual(3, grid.rows());
-    try expectEqual(2, grid.at(0, 0));
-    try expectEqual(5, grid.at(1, 0));
-    try expectEqual(1, grid.at(0, 1));
-    try expectEqual(4, grid.at(1, 1));
-    try expectEqual(0, grid.at(0, 2));
-    try expectEqual(3, grid.at(1, 2));
 }
 
 pub fn buildGrid(gpa: std.mem.Allocator, input: []const u8) error{OutOfMemory}!Grid {
@@ -276,7 +254,7 @@ pub fn part2(input: []const u8, ctx: PuzzleContext) void {
     else
         .{ real_points, real_target };
 
-    for (0..16) |transform| {
+    for (0..8) |transform| {
         grid.transform = @fromBackingInt(@intCast(transform));
         // grid.print();
 
