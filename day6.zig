@@ -28,7 +28,101 @@ const Light = struct {
     }
 };
 
-pub fn buildGrid(gpa: std.mem.Allocator, input: []const u8) error{OutOfMemory}!struct { usize, []const u32 } {
+const Grid = struct {
+    data: []const u32,
+    inital_cols: u32,
+    transform: packed struct(u4) {
+        flip_x: bool = false,
+        flip_y: bool = false,
+        rotation: enum(u2) { @"0", @"90", @"180", @"270" } = .@"0",
+    } = .{},
+
+    pub fn cols(self: Grid) u32 {
+        return switch (self.transform.rotation) {
+            .@"0", .@"180" => self.inital_cols,
+            .@"90", .@"270" => @intCast(@divExact(self.data.len, self.inital_cols)),
+        };
+    }
+
+    pub fn rows(self: Grid) u32 {
+        return @intCast(@divExact(self.data.len, self.cols()));
+    }
+
+    pub fn at(self: Grid, x: u32, y: u32) u32 {
+        const new_x = if (self.transform.flip_x) self.cols() - x - 1 else x;
+        const new_y = if (self.transform.flip_y) self.rows() - y - 1 else y;
+        return switch (self.transform.rotation) {
+            .@"0" => self.data[self.inital_cols * new_y + new_x],
+            .@"90" => self.data[self.data.len - (new_x + 1) * self.inital_cols + new_y],
+            .@"180" => self.data[self.data.len - (self.inital_cols * new_y + new_x) - 1],
+            .@"270" => self.data[self.data.len - (self.data.len - (new_x + 1) * self.inital_cols + new_y) - 1],
+        };
+    }
+
+    pub fn print(self: Grid) void {
+        std.debug.print("=== rot={t}, flipX={}, flipY={} ===\n", .{ self.transform.rotation, self.transform.flip_x, self.transform.flip_y });
+        for (0..self.rows()) |row| {
+            const y: u32 = @intCast(row);
+            for (0..self.cols()) |col| {
+                const x: u32 = @intCast(col);
+                if (x != 0) std.debug.print(" - ", .{});
+                std.debug.print("{d:^4}", .{self.at(x, y)});
+            }
+            std.debug.print("\n", .{});
+            if (y != self.rows() - 1) {
+                for (0..self.cols()) |_| {
+                    std.debug.print(" |     ", .{});
+                }
+                std.debug.print("\n", .{});
+            }
+        }
+        std.debug.print("\n", .{});
+    }
+};
+
+test Grid {
+    var grid: Grid = .{ .inital_cols = 3, .data = &.{ 0, 1, 2, 3, 4, 5 } };
+    try expectEqual(3, grid.cols());
+    try expectEqual(2, grid.rows());
+    try expectEqual(0, grid.at(0, 0));
+    try expectEqual(1, grid.at(1, 0));
+    try expectEqual(2, grid.at(2, 0));
+    try expectEqual(3, grid.at(0, 1));
+    try expectEqual(4, grid.at(1, 1));
+    try expectEqual(5, grid.at(2, 1));
+
+    grid.transform.rotation = .@"90";
+    try expectEqual(2, grid.cols());
+    try expectEqual(3, grid.rows());
+    try expectEqual(3, grid.at(0, 0));
+    try expectEqual(0, grid.at(1, 0));
+    try expectEqual(4, grid.at(0, 1));
+    try expectEqual(1, grid.at(1, 1));
+    try expectEqual(5, grid.at(0, 2));
+    try expectEqual(2, grid.at(1, 2));
+
+    grid.transform.rotation = .@"180";
+    try expectEqual(3, grid.cols());
+    try expectEqual(2, grid.rows());
+    try expectEqual(5, grid.at(0, 0));
+    try expectEqual(4, grid.at(1, 0));
+    try expectEqual(3, grid.at(2, 0));
+    try expectEqual(2, grid.at(0, 1));
+    try expectEqual(1, grid.at(1, 1));
+    try expectEqual(0, grid.at(2, 1));
+
+    grid.transform.rotation = .@"270";
+    try expectEqual(2, grid.cols());
+    try expectEqual(3, grid.rows());
+    try expectEqual(2, grid.at(0, 0));
+    try expectEqual(5, grid.at(1, 0));
+    try expectEqual(1, grid.at(0, 1));
+    try expectEqual(4, grid.at(1, 1));
+    try expectEqual(0, grid.at(0, 2));
+    try expectEqual(3, grid.at(1, 2));
+}
+
+pub fn buildGrid(gpa: std.mem.Allocator, input: []const u8) error{OutOfMemory}!Grid {
     var graph: std.array_hash_map.Auto(u32, Light) = .empty;
     defer graph.deinit(gpa);
 
@@ -117,23 +211,25 @@ pub fn buildGrid(gpa: std.mem.Allocator, input: []const u8) error{OutOfMemory}!s
         }
     }
 
-    // uncomment to print grid
-    // for (0..rows) |row| {
-    //     for (0..cols) |col| {
-    //         if (col != 0) std.debug.print(" - ", .{});
-    //         std.debug.print("{d:>4}", .{grid.items[row * cols + col]});
-    //     }
-    //     std.debug.print("\n", .{});
-    //     if (row != rows - 1) {
-    //         for (0..cols) |_| {
-    //             std.debug.print("  |    ", .{});
-    //         }
-    //         std.debug.print("\n", .{});
-    //     }
-    // }
-
-    return .{ cols, try grid.toOwnedSlice(gpa) };
+    return .{ .inital_cols = @intCast(cols), .data = try grid.toOwnedSlice(gpa) };
 }
+
+const Point = struct {
+    x: i33,
+    y: i33,
+
+    pub fn add(a: Point, b: Point) Point {
+        return .{ .x = a.x + b.x, .y = a.y + b.y };
+    }
+
+    pub fn sub(a: Point, b: Point) Point {
+        return .{ .x = a.x - b.x, .y = a.y - b.y };
+    }
+
+    pub fn eql(a: Point, b: Point) bool {
+        return a.x == b.x and a.y == b.y;
+    }
+};
 
 const sample_input =
     \\7-8
@@ -144,49 +240,68 @@ const sample_input =
     \\3-1
     \\8-3
 ;
-const sample_coords = [_]struct { u32, u32 }{
-    .{ 11, 20 }, // 1
-    .{ 10, 22 }, // 2
-    .{ 12, 20 }, // 3
+const sample_points = [_]Point{
+    undefined,
+    .{ .x = 11, .y = 20 },
+    .{ .x = 10, .y = 22 },
+    .{ .x = 12, .y = 20 },
 };
 const sample_target: u32 = 7;
 
-const real_coords = [_]struct { u32, u32 }{
-    .{ 47, 30 }, // 1
-    .{ 29, 59 }, // 2
-    .{ 56, 35 }, // 3
+const real_points = [_]Point{
+    undefined,
+    .{ .x = 47, .y = 30 },
+    .{ .x = 29, .y = 59 },
+    .{ .x = 56, .y = 35 },
 };
 const real_target: u32 = 2026;
 
 pub fn part1(input: []const u8, ctx: PuzzleContext) u128 {
-    _, const grid = buildGrid(ctx.gpa, input) catch @panic("OOM");
-    defer ctx.gpa.free(grid);
+    const grid = buildGrid(ctx.gpa, input) catch @panic("OOM");
+    defer ctx.gpa.free(grid.data);
 
-    return grid[grid.len / 2];
+    return grid.data[grid.data.len / 2];
 }
 
 test part1 {
     try expectEqual(6, part1(sample_input, .{ .gpa = std.testing.allocator }));
 }
 
-var part2_buffer: [16]u8 = undefined;
-
 pub fn part2(input: []const u8, ctx: PuzzleContext) void {
-    const cols, const grid = buildGrid(ctx.gpa, input) catch @panic("OOM");
-    defer ctx.gpa.free(grid);
+    var grid = buildGrid(ctx.gpa, input) catch @panic("OOM");
+    defer ctx.gpa.free(grid.data);
 
-    const coords, const target = if (ctx.sample)
-        .{ sample_coords, sample_target }
+    const points, const target = if (ctx.sample)
+        .{ sample_points, sample_target }
     else
-        .{ real_coords, real_target };
+        .{ real_points, real_target };
 
-    // TODO determine offset and rotation from provided coords
-    _ = coords; // autofix
-    const offset = .{ .x = 1, .y = 2 };
+    for (0..16) |transform| {
+        grid.transform = @fromBackingInt(@intCast(transform));
+        // grid.print();
 
-    for (grid, 0..) |light, i| {
-        if (light == target)
-            return ctx.out_writer.print("{},{}", .{ i / cols + offset.x, i % cols + offset.y }) catch unreachable;
+        var fixed_points: [4]Point = undefined;
+        for (0..grid.rows()) |row| {
+            const y: u32 = @intCast(row);
+            for (0..grid.cols()) |col| {
+                const x: u32 = @intCast(col);
+                switch (grid.at(x, y)) {
+                    1, 2, 3 => |p| fixed_points[p] = .{ .x = x, .y = y },
+                    else => |t| if (t == target) {
+                        fixed_points[0] = .{ .x = x, .y = y };
+                    },
+                }
+            }
+        }
+        const offset: Point = points[1].sub(fixed_points[1]);
+        // const offset: Point = .{ .x = 10, .y = 20 };
+        // std.debug.print("points={any}\n", .{fixed_points});
+        // std.debug.print("offset={any}\n", .{offset});
+        // std.debug.print("offset_points={any}\n", .{.{ fixed_points[0].add(offset), fixed_points[1].add(offset), fixed_points[2].add(offset), fixed_points[3].add(offset) }});
+        if (fixed_points[2].add(offset).eql(points[2]) and fixed_points[3].add(offset).eql(points[3])) {
+            ctx.out_writer.print("{[x]},{[y]}", fixed_points[0].add(offset)) catch unreachable;
+            return;
+        }
     } else unreachable;
 }
 
