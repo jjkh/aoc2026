@@ -23,6 +23,39 @@ pub const testing = struct {
     }
 };
 
+pub const Point = struct {
+    x: i33,
+    y: i33,
+
+    pub fn parse(str: []const u8) Point {
+        const x, const y = std.mem.cutScalar(u8, str, ',').?;
+        return .{
+            .x = std.fmt.parseInt(i33, x, 10) catch unreachable,
+            .y = std.fmt.parseInt(i33, y, 10) catch unreachable,
+        };
+    }
+
+    pub fn add(a: Point, b: Point) Point {
+        return .{ .x = a.x + b.x, .y = a.y + b.y };
+    }
+
+    pub fn sub(a: Point, b: Point) Point {
+        return .{ .x = a.x - b.x, .y = a.y - b.y };
+    }
+
+    pub fn bisect(a: Point, b: Point) Point {
+        return .{ .x = @divExact(a.x + b.x, 2), .y = @divExact(a.y + b.y, 2) };
+    }
+
+    pub fn eql(a: Point, b: Point) bool {
+        return a.x == b.x and a.y == b.y;
+    }
+
+    pub fn format(self: @This(), writer: *std.Io.Writer) std.Io.Writer.Error!void {
+        try writer.print("{[x]},{[y]}", self);
+    }
+};
+
 pub fn dayMain(init: std.process.Init) !void {
     const root = @import("root");
     const input = @embedFile("inputs/" ++ root.name ++ ".inp");

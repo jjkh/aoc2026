@@ -192,23 +192,6 @@ pub fn buildGrid(gpa: std.mem.Allocator, input: []const u8) error{OutOfMemory}!G
     return .{ .inital_cols = @intCast(cols), .data = try grid.toOwnedSlice(gpa) };
 }
 
-const Point = struct {
-    x: i33,
-    y: i33,
-
-    pub fn add(a: Point, b: Point) Point {
-        return .{ .x = a.x + b.x, .y = a.y + b.y };
-    }
-
-    pub fn sub(a: Point, b: Point) Point {
-        return .{ .x = a.x - b.x, .y = a.y - b.y };
-    }
-
-    pub fn eql(a: Point, b: Point) bool {
-        return a.x == b.x and a.y == b.y;
-    }
-};
-
 const sample_input =
     \\7-8
     \\6-9,8
@@ -218,7 +201,7 @@ const sample_input =
     \\3-1
     \\8-3
 ;
-const sample_points = [_]Point{
+const sample_points = [_]util.Point{
     undefined,
     .{ .x = 11, .y = 20 },
     .{ .x = 10, .y = 22 },
@@ -226,7 +209,7 @@ const sample_points = [_]Point{
 };
 const sample_target: u32 = 7;
 
-const real_points = [_]Point{
+const real_points = [_]util.Point{
     undefined,
     .{ .x = 47, .y = 30 },
     .{ .x = 29, .y = 59 },
@@ -258,7 +241,7 @@ pub fn part2(input: []const u8, ctx: PuzzleContext) void {
         grid.transform = @fromBackingInt(@intCast(transform));
         // grid.print();
 
-        var fixed_points: [4]Point = undefined;
+        var fixed_points: [4]util.Point = undefined;
         for (0..grid.rows()) |row| {
             const y: u32 = @intCast(row);
             for (0..grid.cols()) |col| {
@@ -271,13 +254,13 @@ pub fn part2(input: []const u8, ctx: PuzzleContext) void {
                 }
             }
         }
-        const offset: Point = points[1].sub(fixed_points[1]);
+        const offset = points[1].sub(fixed_points[1]);
         // const offset: Point = .{ .x = 10, .y = 20 };
         // std.debug.print("points={any}\n", .{fixed_points});
         // std.debug.print("offset={any}\n", .{offset});
         // std.debug.print("offset_points={any}\n", .{.{ fixed_points[0].add(offset), fixed_points[1].add(offset), fixed_points[2].add(offset), fixed_points[3].add(offset) }});
         if (fixed_points[2].add(offset).eql(points[2]) and fixed_points[3].add(offset).eql(points[3])) {
-            ctx.print("{[x]},{[y]}", fixed_points[0].add(offset));
+            ctx.print("{f}", .{fixed_points[0].add(offset)});
             return;
         }
     } else unreachable;

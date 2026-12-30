@@ -37,8 +37,8 @@ test part1 {
 // }
 
 // test part2 {
-//    var ctx: PuzzleContext = .{};
-//    try expectOutput("0,0", part2, sample_input, &ctx);
+//     var ctx: PuzzleContext = .{};
+//     try expectOutput("0,0", part2, sample_input, &ctx);
 // }
 
 const std = @import("std");
