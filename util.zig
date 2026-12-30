@@ -6,15 +6,20 @@ pub const PuzzleContext = struct {
     gpa: std.mem.Allocator = undefined,
     out_writer: *std.Io.Writer = undefined,
     sample: bool = true,
+
+    pub fn print(self: PuzzleContext, comptime fmt: []const u8, args: anytype) void {
+        self.out_writer.print(fmt, args) catch |err| std.debug.panic("failed to print with err {t}", .{err});
+    }
 };
 
 pub const testing = struct {
-    var alloc = std.testing.allocator;
-    var alloc_writer: std.Io.Writer.Allocating = .init(std.testing.allocator);
+    pub fn expectOutput(expected: []const u8, func: fn ([]const u8, PuzzleContext) void, input: []const u8, ctx: *PuzzleContext) !void {
+        var writer: std.Io.Writer.Allocating = .init(std.testing.allocator);
+        defer writer.deinit();
 
-    pub fn writer() std.Io.Writer.Allocating {
-        alloc_writer.clearRetainingCapacity();
-        return alloc_writer;
+        ctx.out_writer = &writer.writer;
+        func(input, ctx.*);
+        try std.testing.expectEqualStrings(expected, writer.written());
     }
 };
 

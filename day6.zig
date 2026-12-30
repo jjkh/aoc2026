@@ -277,21 +277,15 @@ pub fn part2(input: []const u8, ctx: PuzzleContext) void {
         // std.debug.print("offset={any}\n", .{offset});
         // std.debug.print("offset_points={any}\n", .{.{ fixed_points[0].add(offset), fixed_points[1].add(offset), fixed_points[2].add(offset), fixed_points[3].add(offset) }});
         if (fixed_points[2].add(offset).eql(points[2]) and fixed_points[3].add(offset).eql(points[3])) {
-            ctx.out_writer.print("{[x]},{[y]}", fixed_points[0].add(offset)) catch unreachable;
+            ctx.print("{[x]},{[y]}", fixed_points[0].add(offset));
             return;
         }
     } else unreachable;
 }
 
 test part2 {
-    var writer = util.testing.writer();
-    defer writer.deinit();
-
-    part2(sample_input, .{
-        .gpa = std.testing.allocator,
-        .out_writer = &writer.writer,
-    });
-    try expectEqualStrings("12,22", writer.written());
+    var ctx: PuzzleContext = .{ .gpa = std.testing.allocator };
+    try expectOutput("12,22", part2, sample_input, &ctx);
 }
 
 const std = @import("std");
@@ -299,4 +293,4 @@ const util = @import("util.zig");
 
 const PuzzleContext = util.PuzzleContext;
 const expectEqual = std.testing.expectEqual;
-const expectEqualStrings = std.testing.expectEqualStrings;
+const expectOutput = util.testing.expectOutput;

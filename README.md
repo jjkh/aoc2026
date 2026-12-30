@@ -14,7 +14,7 @@ Let's try this again. Maybe 2026 is my year.
 1. To add a new day, create a new `dayX.zig` with something like this:
 
 ```zig
-pub const main = util.day_main;
+pub const main = util.dayMain;
 pub const name = "dayX";
 
 const sample_input =
@@ -22,31 +22,31 @@ const sample_input =
     \\2
     \\3
 ;
-pub fn part1(gpa: std.mem.Allocator, input: []const u8) u128 {
-    _ = gpa; // autofix
-    _ = input; // autofix
-    return 0;
+pub fn part1(input: []const u8, ctx: PuzzleContext) u128 {
+    _ = ctx; // autofix
+    return input.len;
 }
 
 test part1 {
-    const gpa = std.testing.allocator;
-    try expectEqual(0, part1(gpa, sample_input));
+    try expectEqual(0, part1(sample_input, .{}));
 }
 
-// pub fn part2(gpa: std.mem.Allocator, input: []const u8) u128 {
+// pub fn part2(input: []const u8, ctx: PuzzleContext) void {
 //     _ = input; // autofix
-//     return 0;
+//     ctx.print("{d},{d}", .{1, 2});
 // }
 
 // test part2 {
-//    const gpa = std.testing.allocator;
-//    try expectEqual(0, part2(gpa, sample_input));
+//    var ctx: PuzzleContext = .{};
+//    try expectOutput("0,0", part2, sample_input, &ctx);
 // }
 
 const std = @import("std");
 const util = @import("util.zig");
 
+const PuzzleContext = util.PuzzleContext;
 const expectEqual = std.testing.expectEqual;
+const expectOutput = util.testing.expectOutput;
 ```
 
 2. Once the samples inputs are passing `zig test dayX.zig`, add an input file to `inputs/dayX.inp`
